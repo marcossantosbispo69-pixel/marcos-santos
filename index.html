@@ -1,0 +1,401 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nossa Loja</title>
+<style>
+  :root{
+    --primary:#8e2de2;
+    --secondary:#4a00e0;
+    --accent:#00d2ff;
+    --bg:#f7f7fb;
+    --card:#ffffff;
+    --text:#1f1f2e;
+    --whats:#25D366;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    font-family:'Segoe UI', system-ui, sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    padding-bottom:100px;
+  }
+  header{
+    background:linear-gradient(135deg,var(--primary),var(--secondary));
+    color:#fff;
+    padding:28px 20px 60px;
+    text-align:center;
+    border-radius:0 0 30px 30px;
+    box-shadow:0 4px 20px rgba(0,0,0,.15);
+  }
+  header h1{font-size:1.8rem;margin-bottom:6px;}
+  header p{opacity:.9;font-size:.95rem;}
+  .container{max-width:900px;margin:-40px auto 0;padding:0 16px;}
+  .toolbar{
+    display:flex;justify-content:space-between;align-items:center;
+    background:var(--card);border-radius:16px;padding:14px 18px;
+    box-shadow:0 6px 18px rgba(0,0,0,.08);margin-bottom:20px;
+  }
+  .toolbar input{
+    flex:1;border:1px solid #e2e2ee;border-radius:10px;padding:10px 14px;
+    font-size:.95rem;margin-right:10px;
+  }
+  #admin-toggle{
+    background:var(--accent);color:#fff;border:none;border-radius:10px;
+    padding:10px 16px;font-weight:600;cursor:pointer;white-space:nowrap;
+  }
+  .modal-overlay{
+    position:fixed;inset:0;background:rgba(0,0,0,.5);
+    display:flex;align-items:center;justify-content:center;z-index:999;
+  }
+  .modal-box{
+    background:#fff;border-radius:16px;padding:24px;width:90%;max-width:340px;
+    box-shadow:0 10px 40px rgba(0,0,0,.25);text-align:center;
+  }
+  .modal-box h3{margin-bottom:12px;}
+  .modal-box input{
+    width:100%;border:1px solid #e2e2ee;border-radius:10px;padding:10px 14px;
+    font-size:1rem;margin-bottom:12px;text-align:center;
+  }
+  .modal-box button{
+    width:100%;border:none;border-radius:10px;padding:10px;font-weight:700;
+    background:var(--secondary);color:#fff;cursor:pointer;
+  }
+  .modal-error{color:#ff4d4d;font-size:.85rem;margin-bottom:8px;display:none;}
+  .img-upload-row{display:flex;align-items:center;gap:8px;}
+  .img-preview{
+    width:36px;height:36px;border-radius:8px;object-fit:cover;background:#eee;flex-shrink:0;
+  }
+  .grid{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+    gap:18px;
+  }
+  .product-card{
+    background:var(--card);border-radius:18px;overflow:hidden;
+    box-shadow:0 6px 16px rgba(0,0,0,.08);
+    display:flex;flex-direction:column;transition:transform .15s;
+  }
+  .product-card:hover{transform:translateY(-4px);}
+  .product-img{
+    height:150px;width:100%;object-fit:cover;
+    background:linear-gradient(135deg,var(--accent),var(--primary));
+  }
+  .product-body{padding:14px;display:flex;flex-direction:column;gap:8px;flex:1;}
+  .product-name{font-weight:700;font-size:1.05rem;}
+  .product-desc{font-size:.85rem;color:#666;flex:1;}
+  .product-price{font-weight:800;color:var(--secondary);font-size:1.15rem;}
+  .qty-row{display:flex;align-items:center;gap:8px;}
+  .qty-row button{
+    width:32px;height:32px;border-radius:8px;border:none;
+    background:var(--bg);font-size:1.1rem;cursor:pointer;font-weight:700;
+  }
+  .qty-row span{min-width:24px;text-align:center;font-weight:700;}
+  .add-btn{
+    background:linear-gradient(135deg,var(--primary),var(--secondary));
+    color:#fff;border:none;border-radius:10px;padding:10px;font-weight:700;
+    cursor:pointer;margin-top:4px;
+  }
+  .cart-bar{
+    position:fixed;bottom:0;left:0;right:0;
+    background:var(--card);box-shadow:0 -6px 20px rgba(0,0,0,.12);
+    padding:14px 20px;display:flex;justify-content:space-between;align-items:center;
+    border-radius:20px 20px 0 0;
+  }
+  .cart-info{font-weight:700;}
+  .cart-info small{display:block;font-weight:400;color:#777;}
+  .checkout-btn{
+    background:var(--whats);color:#fff;border:none;border-radius:14px;
+    padding:14px 22px;font-weight:800;font-size:1rem;cursor:pointer;
+    display:flex;align-items:center;gap:8px;
+  }
+  .checkout-btn:disabled{background:#ccc;cursor:not-allowed;}
+
+  /* Admin panel */
+  #admin-panel{
+    display:none;background:var(--card);border-radius:16px;padding:18px;
+    margin-bottom:20px;box-shadow:0 6px 18px rgba(0,0,0,.08);
+  }
+  #admin-panel h2{margin-bottom:10px;font-size:1.1rem;}
+  #admin-panel .row{
+    display:grid;grid-template-columns:1.5fr 1fr 2fr auto;gap:8px;margin-bottom:8px;
+  }
+  #admin-panel input{
+    border:1px solid #e2e2ee;border-radius:8px;padding:8px 10px;font-size:.9rem;
+  }
+  #admin-panel button.remove{
+    background:#ff4d4d;color:#fff;border:none;border-radius:8px;cursor:pointer;
+  }
+  #admin-panel .actions{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;}
+  #admin-panel .actions button{
+    border:none;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer;
+  }
+  .btn-save{background:var(--secondary);color:#fff;}
+  .btn-add{background:var(--accent);color:#fff;}
+  .btn-phone{background:var(--whats);color:#fff;}
+  .empty-msg{text-align:center;color:#888;padding:40px 0;grid-column:1/-1;}
+  @media(max-width:480px){
+    #admin-panel .row{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🛍️ Nossa Loja</h1>
+  <p>Escolha os produtos e finalize pelo WhatsApp!</p>
+</header>
+
+<div class="container">
+
+  <div class="toolbar">
+    <input type="text" id="search" placeholder="🔎 Buscar produto...">
+    <button id="admin-toggle" onclick="toggleAdmin()">⚙️ Editar produtos</button>
+  </div>
+
+  <div id="password-modal" class="modal-overlay" style="display:none;">
+    <div class="modal-box">
+      <h3>🔒 Área restrita</h3>
+      <p style="color:#777;font-size:.85rem;margin-bottom:12px;">Digite a senha para editar o catálogo.</p>
+      <div class="modal-error" id="modal-error">Senha incorreta. Tente novamente.</div>
+      <input type="password" id="password-input" placeholder="Senha" onkeydown="if(event.key==='Enter')checkPassword()">
+      <button onclick="checkPassword()">Entrar</button>
+    </div>
+  </div>
+
+  <div id="admin-panel">
+    <h2>Editar catálogo</h2>
+    <p style="margin-bottom:10px;color:#777;font-size:.85rem;">
+      Adicione, edite ou remova produtos. Também configure o número de WhatsApp que vai receber os pedidos.
+    </p>
+    <div style="margin-bottom:14px;">
+      <label style="font-weight:600;font-size:.9rem;">Número do WhatsApp (com DDI e DDD, só números):</label><br>
+      <input type="text" id="whats-number" placeholder="Ex: 5511999999999" style="width:100%;max-width:320px;margin-top:6px;">
+    </div>
+    <div id="admin-rows"></div>
+    <div class="actions">
+      <button class="btn-add" onclick="addRow()">➕ Novo produto</button>
+      <button class="btn-save" onclick="saveCatalog()">💾 Salvar alterações</button>
+    </div>
+  </div>
+
+  <div class="grid" id="product-grid"></div>
+</div>
+
+<div class="cart-bar">
+  <div class="cart-info">
+    <span id="cart-total">R$ 0,00</span>
+    <small id="cart-count">0 itens no carrinho</small>
+  </div>
+  <button class="checkout-btn" id="checkout-btn" onclick="checkout()" disabled>
+    ✅ Finalizar pelo WhatsApp
+  </button>
+</div>
+
+<script>
+const STORAGE_KEY = 'loja_catalogo_v1';
+const PHONE_KEY = 'loja_whats_numero';
+
+const defaultProducts = [
+  {id:1, name:"Camiseta Básica", desc:"100% algodão, várias cores", price:59.90, img:""},
+  {id:2, name:"Boné Estiloso", desc:"Ajustável, unissex", price:39.90, img:""},
+  {id:3, name:"Caneca Personalizada", desc:"Cerâmica, 300ml", price:29.90, img:""},
+  {id:4, name:"Ecobag", desc:"Sacola de tecido resistente", price:24.90, img:""},
+];
+
+let products = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || defaultProducts;
+let whatsNumber = localStorage.getItem(PHONE_KEY) || "5521973195728";
+if(!localStorage.getItem(PHONE_KEY)){ localStorage.setItem(PHONE_KEY, whatsNumber); }
+let cart = {}; // id -> qty
+
+function saveProducts(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(products)); }
+
+function money(v){ return v.toLocaleString('pt-BR', {style:'currency', currency:'BRL'}); }
+
+function renderGrid(filter=""){
+  const grid = document.getElementById('product-grid');
+  grid.innerHTML = '';
+  const list = products.filter(p => p.name.toLowerCase().includes(filter.toLowerCase()));
+  if(list.length === 0){
+    grid.innerHTML = '<div class="empty-msg">Nenhum produto cadastrado ainda. Clique em "Editar produtos" para adicionar.</div>';
+    return;
+  }
+  list.forEach(p => {
+    const qty = cart[p.id] || 0;
+    const card = document.createElement('div');
+    card.className = 'product-card';
+    card.innerHTML = `
+      <div class="product-img" style="${p.img ? `background-image:url('${p.img}');background-size:cover;background-position:center;` : ''}"></div>
+      <div class="product-body">
+        <div class="product-name">${p.name}</div>
+        <div class="product-desc">${p.desc || ''}</div>
+        <div class="product-price">${money(p.price)}</div>
+        <div class="qty-row">
+          <button onclick="changeQty(${p.id}, -1)">−</button>
+          <span id="qty-${p.id}">${qty}</span>
+          <button onclick="changeQty(${p.id}, 1)">+</button>
+        </div>
+        <button class="add-btn" onclick="changeQty(${p.id}, 1)">Adicionar</button>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function changeQty(id, delta){
+  const current = cart[id] || 0;
+  const next = Math.max(0, current + delta);
+  if(next === 0){ delete cart[id]; } else { cart[id] = next; }
+  const qtyEl = document.getElementById(`qty-${id}`);
+  if(qtyEl) qtyEl.textContent = cart[id] || 0;
+  updateCartBar();
+}
+
+function updateCartBar(){
+  let total = 0, count = 0;
+  Object.entries(cart).forEach(([id, qty]) => {
+    const p = products.find(x => x.id == id);
+    if(p){ total += p.price * qty; count += qty; }
+  });
+  document.getElementById('cart-total').textContent = money(total);
+  document.getElementById('cart-count').textContent = `${count} ite${count===1?'m':'ns'} no carrinho`;
+  document.getElementById('checkout-btn').disabled = count === 0;
+}
+
+function checkout(){
+  let lines = ["Olá! Gostaria de fazer o seguinte pedido:", ""];
+  let total = 0;
+  Object.entries(cart).forEach(([id, qty]) => {
+    const p = products.find(x => x.id == id);
+    if(p){
+      const subtotal = p.price * qty;
+      total += subtotal;
+      lines.push(`• ${qty}x ${p.name} - ${money(subtotal)}`);
+    }
+  });
+  lines.push("");
+  lines.push(`Total: ${money(total)}`);
+  lines.push("");
+  lines.push("Pode confirmar meu pedido? 🙂");
+
+  const message = encodeURIComponent(lines.join("\n"));
+  const number = (localStorage.getItem(PHONE_KEY) || "").replace(/\D/g,'');
+
+  if(!number){
+    alert("O número de WhatsApp da loja ainda não foi configurado. Clique em 'Editar produtos' e informe o número.");
+    toggleAdmin();
+    return;
+  }
+
+  const url = `https://wa.me/${number}?text=${message}`;
+  window.open(url, '_blank');
+}
+
+// ---- Admin / Senha ----
+const ADMIN_PASS_KEY = 'loja_admin_senha';
+
+function toggleAdmin(){
+  const panel = document.getElementById('admin-panel');
+  const isOpen = panel.style.display === 'block';
+  if(isOpen){
+    panel.style.display = 'none';
+    return;
+  }
+  const savedPass = localStorage.getItem(ADMIN_PASS_KEY);
+  if(!savedPass){
+    const newPass = prompt("Primeira vez editando! Crie uma senha para proteger esta área:");
+    if(newPass && newPass.trim().length > 0){
+      localStorage.setItem(ADMIN_PASS_KEY, newPass.trim());
+      panel.style.display = 'block';
+      renderAdmin();
+    }
+    return;
+  }
+  document.getElementById('password-modal').style.display = 'flex';
+  document.getElementById('modal-error').style.display = 'none';
+  document.getElementById('password-input').value = '';
+  setTimeout(() => document.getElementById('password-input').focus(), 100);
+}
+
+function checkPassword(){
+  const input = document.getElementById('password-input').value;
+  const savedPass = localStorage.getItem(ADMIN_PASS_KEY);
+  if(input === savedPass){
+    document.getElementById('password-modal').style.display = 'none';
+    document.getElementById('admin-panel').style.display = 'block';
+    renderAdmin();
+  } else {
+    document.getElementById('modal-error').style.display = 'block';
+  }
+}
+
+function renderAdmin(){
+  document.getElementById('whats-number').value = whatsNumber;
+  const rows = document.getElementById('admin-rows');
+  rows.innerHTML = '';
+  products.forEach((p, idx) => {
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.innerHTML = `
+      <div class="img-upload-row">
+        <img class="img-preview" id="preview-${idx}" src="${p.img || ''}">
+        <input type="file" accept="image/*" onchange="handleImageUpload(event, ${idx})" style="font-size:.7rem;width:70px;">
+      </div>
+      <input type="text" value="${p.name}" placeholder="Nome do produto" data-field="name" data-idx="${idx}">
+      <input type="number" value="${p.price}" step="0.01" placeholder="Preço" data-field="price" data-idx="${idx}">
+      <input type="text" value="${p.desc||''}" placeholder="Descrição" data-field="desc" data-idx="${idx}">
+      <button class="remove" onclick="removeRow(${idx})">✕</button>
+    `;
+    rows.appendChild(row);
+  });
+}
+
+function handleImageUpload(event, idx){
+  const file = event.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    products[idx].img = e.target.result;
+    const preview = document.getElementById(`preview-${idx}`);
+    if(preview) preview.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function addRow(){
+  products.push({id: Date.now(), name:"Novo produto", desc:"", price:0, img:""});
+  renderAdmin();
+}
+
+function removeRow(idx){
+  products.splice(idx, 1);
+  renderAdmin();
+}
+
+function saveCatalog(){
+  const rows = document.querySelectorAll('#admin-rows .row');
+  rows.forEach((row, idx) => {
+    row.querySelectorAll('input').forEach(input => {
+      const field = input.dataset.field;
+      let value = input.value;
+      if(field === 'price') value = parseFloat(value) || 0;
+      products[idx][field] = value;
+    });
+  });
+  whatsNumber = document.getElementById('whats-number').value.trim();
+  saveProducts();
+  localStorage.setItem(PHONE_KEY, whatsNumber);
+  renderGrid(document.getElementById('search').value);
+  updateCartBar();
+  alert("Catálogo salvo com sucesso! ✅");
+}
+
+document.getElementById('search').addEventListener('input', (e) => renderGrid(e.target.value));
+
+renderGrid();
+updateCartBar();
+</script>
+
+</body>
+</html>
